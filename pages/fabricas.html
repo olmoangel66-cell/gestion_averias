@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Fábricas</title>
+
+    <link
+        rel="stylesheet"
+        href="../css/styles.css">
+
+</head>
+
+<body>
+
+    <div
+        id="overlay"
+        class="overlay">
+    </div>
+
+    <nav
+        id="sideMenu"
+        class="side-menu">
+
+        <div class="menu-header">
+
+            <h2>Gestión Averías</h2>
+
+        </div>
+
+        <a href="../index.html">
+            🔧 Nueva Avería
+        </a>
+
+        <a href="maquinas.html">
+            ⚙️ Máquinas
+        </a>
+
+        <a href="fabricas.html" class="menu-active">
+            🏭 Fábricas
+        </a>
+
+        <a href="secciones.html">
+            📍 Secciones
+        </a>
+
+        <a href="mensajes-hmi.html">
+            📟 Mensajes HMI
+        </a>
+
+    </nav>
+
+    <header class="header">
+
+        <button
+            id="menuButton"
+            class="menu-button">
+
+            ☰
+
+        </button>
+
+        <h1>
+            🏭 Fábricas
+        </h1>
+
+        <p class="subtitle">
+
+            Administración de fábricas
+
+        </p>
+
+    </header>
+
+    <main class="form-container">
+
+        <section class="selection-section">
+
+            <h2>Nueva Fábrica</h2>
+
+            <input
+                id="nombreFabrica"
+                class="tablet-input"
+                placeholder="Ejemplo: UAP2">
+
+            <br><br>
+
+            <button
+                id="btnGuardarFabrica"
+                class="btn-open">
+
+                Guardar Fábrica
+
+            </button>
+
+        </section>
+
+        <section class="selection-section">
+
+            <h2>Fábricas Registradas</h2>
+
+            <div
+                id="listaFabricas"
+                class="admin-grid">
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="../js/supabase.js"></script>
+
+    <script src="../js/menu.js"></script>
+
+    <script src="../js/fabricas.js"></script>
+
+</body>
+
+</html>

@@ -1,65 +1,600 @@
+:root {
+
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+
+    --background: #f5f7fb;
+
+    --card: #ffffff;
+
+    --border: #dbe3ee;
+
+    --text: #1f2937;
+
+    --text-muted: #64748b;
+
+    --success: #10b981;
+
+    --danger: #ef4444;
+
+    --shadow:
+        0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* =======================
+   RESET
+======================= */
+
 * {
+
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+
 }
 
 body {
-    background-color: #f4f6f9;
-    font-family: Arial, Helvetica, sans-serif;
-    color: #333;
+
+    background: var(--background);
+
+    font-family:
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    color: var(--text);
+
+}
+
+/* =======================
+   HEADER
+======================= */
+
+.header {
+
+    background: var(--card);
+
+    border-bottom:
+        1px solid var(--border);
+
+    padding: 20px;
+
+    text-align: center;
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 10;
+
+}
+
+.header h1 {
+
+    font-size: 2rem;
+
+    font-weight: 700;
+
+}
+
+.subtitle {
+
+    margin-top: 6px;
+
+    color: var(--text-muted);
+
+}
+
+/* =======================
+   CONTENIDO
+======================= */
+
+main {
+
+    padding: 20px;
+
+}
+
+.form-container {
+
+    max-width: 1200px;
+
+    margin: auto;
+
+}
+
+/* =======================
+   SECCIONES
+======================= */
+
+.selection-section {
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+
+    padding: 20px;
+
+    margin-bottom: 20px;
+
+    box-shadow: var(--shadow);
+
+}
+
+.selection-section h2 {
+
+    margin-bottom: 15px;
+
+    font-size: 1.2rem;
+
+}
+
+/* =======================
+   TARJETAS
+======================= */
+
+.selection-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px,1fr));
+
+    gap: 12px;
+
+}
+
+.select-card {
+
+    background: white;
+
+    border: 2px solid var(--border);
+
+    border-radius: 10px;
+
+    min-height: 80px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    cursor: pointer;
+
+    font-weight: 600;
+
+    transition: 0.2s;
+
+    user-select: none;
+
+}
+
+.select-card:hover {
+
+    border-color: var(--primary);
+
+}
+
+.select-card.selected {
+
+    background: var(--primary-light);
+
+    border-color: var(--primary);
+
+    color: var(--primary);
+
+}
+
+/* =======================
+   INPUTS
+======================= */
+
+.tablet-input,
+.tablet-textarea {
+
+    width: 100%;
+
+    border: 1px solid var(--border);
+
+    border-radius: 10px;
+
+    padding: 14px;
+
+    font-size: 1rem;
+
+    background: white;
+
+}
+
+.tablet-input:focus,
+.tablet-textarea:focus {
+
+    outline: none;
+
+    border-color: var(--primary);
+
+}
+
+.tablet-textarea {
+
+    min-height: 140px;
+
+    resize: vertical;
+
+}
+
+/* =======================
+   HMI
+======================= */
+
+.hmi-ok {
+
+    background: #dcfce7;
+
+    border: 2px solid var(--success);
+
+    color: #166534;
+
+    font-weight: 600;
+
+}
+
+.hmi-error {
+
+    background: #fee2e2;
+
+    border: 2px solid var(--danger);
+
+    color: #991b1b;
+
+    font-weight: 600;
+
+}
+
+/* =======================
+   BOTONES
+======================= */
+
+.button-container {
+
+    margin-top: 20px;
+
+}
+
+.btn-open {
+
+    width: 100%;
+
+    border: none;
+
+    border-radius: 12px;
+
+    padding: 20px;
+
+    background: var(--primary);
+
+    color: white;
+
+    font-size: 1.2rem;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+}
+
+.btn-open:hover {
+
+    background: #1d4ed8;
+
+}
+
+/* =======================
+   MENU LATERAL
+======================= */
+
+.menu-button {
+
+    position: absolute;
+
+    top: 18px;
+
+    left: 20px;
+
+    width: 42px;
+
+    height: 42px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 8px;
+
+    background: white;
+
+    color: var(--text);
+
+    font-size: 1.4rem;
+
+    cursor: pointer;
+
+    box-shadow: var(--shadow);
+
+    z-index: 1100;
+
+}
+
+.side-menu {
+
+    position: fixed;
+
+    top: 0;
+
+    left: -300px;
+
+    width: 280px;
+
+    height: 100vh;
+
+    background: white;
+
+    border-right: 1px solid var(--border);
+
+    transition: 0.3s;
+
+    z-index: 1001;
+
+}
+
+.side-menu.open {
+
+    left: 0;
+
+}
+
+.menu-header {
+
+    padding: 20px;
+
+    font-weight: bold;
+
+    border-bottom:
+        1px solid var(--border);
+
+}
+
+.side-menu a {
+
+    display: block;
+
+    padding: 16px 20px;
+
+    text-decoration: none;
+
+    color: var(--text);
+
+    border-bottom:
+        1px solid var(--border);
+
+}
+
+.side-menu a:hover {
+
+    background:
+        var(--primary-light);
+
+}
+
+.overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    background:
+        rgba(0,0,0,0.3);
+
+    display: none;
+
+    z-index: 1000;
+
+}
+
+.overlay.show {
+
+    display: block;
+
+}
+
+/* =======================
+   MOVIL
+======================= */
+
+@media(max-width:768px){
+
+    .header h1 {
+
+        font-size: 1.5rem;
+
+    }
+
+    .selection-grid {
+
+        grid-template-columns:
+            repeat(2,1fr);
+
+    }
+
 }
 
 .header {
-    background-color: #1f2937;
-    color: white;
+
+    position: relative;
+
+    background: var(--card);
+
+    border-bottom: 1px solid var(--border);
+
     padding: 20px;
+
     text-align: center;
 }
 
-.stats {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin-top: 15px;
-    flex-wrap: wrap;
-}
+.admin-list {
 
-.stat-box {
-    background-color: #374151;
-    padding: 10px 20px;
-    border-radius: 8px;
-}
-
-.actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
-    gap: 15px;
-    padding: 20px;
+
+    gap: 10px;
+
 }
 
-.action-btn {
+.admin-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    background: white;
+
+    border: 1px solid var(--border);
+
+    border-radius: 10px;
+
+    padding: 15px;
+
+    margin-bottom: 10px;
+
+}
+
+.btn-delete {
+
     border: none;
-    border-radius: 12px;
-    padding: 20px;
-    font-size: 1.1rem;
-    font-weight: bold;
+
+    background: transparent;
+
     cursor: pointer;
-    color: white;
+
+    font-size: 1.2rem;
+
 }
 
-.new {
-    background-color: #dc2626;
+.admin-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+
+    gap: 15px;
+
 }
 
-.history {
-    background-color: #2563eb;
-}
+.admin-card {
 
-.email {
-    background-color: #059669;
-}
+    background: white;
 
-main {
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+
     padding: 20px;
+
+    box-shadow: var(--shadow);
+
+    position: relative;
+
+}
+
+.admin-card-title {
+
+    font-size: 1.1rem;
+
+    font-weight: 600;
+
+}
+
+.card-menu-btn {
+
+    position: absolute;
+
+    top: 10px;
+
+    right: 10px;
+
+    border: none;
+
+    background: transparent;
+
+    cursor: pointer;
+
+    font-size: 1.3rem;
+
+    color: var(--text-muted);
+
+}
+
+.card-actions {
+
+    display: none;
+
+    position: absolute;
+
+    top: 40px;
+
+    right: 10px;
+
+    background: white;
+
+    border: 1px solid var(--border);
+
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    box-shadow: var(--shadow);
+
+    z-index: 100;
+
+}
+
+.card-actions.show {
+
+    display: block;
+
+}
+
+.card-actions button {
+
+    width: 120px;
+
+    border: none;
+
+    background: white;
+
+    padding: 10px;
+
+    text-align: left;
+
+    cursor: pointer;
+
+}
+
+.card-actions button:hover {
+
+    background: var(--primary-light);
+
+}
+
+.menu-active {
+
+    background: var(--primary-light);
+
+    color: var(--primary);
+
+    font-weight: 600;
+
 }

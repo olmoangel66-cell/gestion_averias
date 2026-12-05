@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Máquinas</title>
+
+    <link
+        rel="stylesheet"
+        href="../css/styles.css">
+
+</head>
+
+<body>
+
+    <div
+        id="overlay"
+        class="overlay">
+    </div>
+
+    <nav
+        id="sideMenu"
+        class="side-menu">
+
+        <div class="menu-header">
+
+            <h2>Gestión Averías</h2>
+
+        </div>
+
+        <a href="../index.html">
+            🔧 Nueva Avería
+        </a>
+
+        <a href="maquinas.html"
+           class="menu-active">
+            ⚙️ Máquinas
+        </a>
+
+        <a href="fabricas.html">
+            🏭 Fábricas
+        </a>
+
+        <a href="secciones.html">
+            📍 Secciones
+        </a>
+
+        <a href="mensajes-hmi.html">
+            📟 Mensajes HMI
+        </a>
+
+    </nav>
+
+    <header class="header">
+
+        <button
+            id="menuButton"
+            class="menu-button">
+
+            ☰
+
+        </button>
+
+        <h1>
+            ⚙️ Máquinas
+        </h1>
+
+        <p class="subtitle">
+
+            Administración de máquinas
+
+        </p>
+
+    </header>
+
+    <main class="form-container">
+
+        <section class="selection-section">
+
+            <h2>Nueva Máquina</h2>
+
+            <input
+                id="codigoMaquina"
+                class="tablet-input"
+                placeholder="Código máquina">
+
+            <br><br>
+
+            <input
+                id="nombreMaquina"
+                class="tablet-input"
+                placeholder="Nombre de la máquina">
+
+            <br><br>
+
+            <input
+                id="proyectosMaquina"
+                class="tablet-input"
+                placeholder="HHN,RHN">
+
+            <br><br>
+
+            <select
+                id="fabricaMaquina"
+                class="tablet-input">
+
+                <option value="">
+                    Seleccione fábrica
+                </option>
+
+            </select>
+
+            <br><br>
+
+            <select
+                id="seccionMaquina"
+                class="tablet-input">
+
+                <option value="">
+                    Seleccione sección
+                </option>
+
+            </select>
+
+            <br><br>
+
+            <button
+                id="btnGuardarMaquina"
+                class="btn-open">
+
+                Guardar Máquina
+
+            </button>
+
+        </section>
+
+        <section class="selection-section">
+
+            <h2>Máquinas Registradas</h2>
+
+            <div
+                id="listaMaquinas"
+                class="admin-grid">
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="../js/supabase.js"></script>
+
+    <script src="../js/menu.js"></script>
+
+    <script src="../js/maquinas.js"></script>
+
+</body>
+
+</html>

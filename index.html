@@ -2,71 +2,180 @@
 <html lang="es">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
     <title>Gestión de Averías</title>
 
-    <link rel="stylesheet" href="css/styles.css">
+    <link
+        rel="stylesheet"
+        href="css/styles.css">
+
 </head>
 
 <body>
 
-    <header class="header">
+    <!-- MENÚ LATERAL -->
 
-        <h1>🔧 Gestión de Averías</h1>
+    <div
+        id="overlay"
+        class="overlay">
+    </div>
 
-        <div class="stats">
+    <nav
+        id="sideMenu"
+        class="side-menu">
 
-            <div class="stat-box">
-                Averías Activas: 4
-            </div>
+        <div class="menu-header">
 
-            <div class="stat-box">
-                En Proceso: 2
-            </div>
-
-            <div class="stat-box">
-                Pendientes: 2
-            </div>
-
-            <div id="contenedor-averias"></div>
+            <h2>Gestión Averías</h2>
 
         </div>
+
+        <a href="index.html">
+            🔧 Nueva Avería
+        </a>
+
+        <a href="pages/maquinas.html">
+            ⚙️ Máquinas
+        </a>
+
+        <a href="pages/fabricas.html">
+            🏭 Fábricas
+        </a>
+
+        <a href="pages/secciones.html">
+            📍 Secciones
+        </a>
+
+        <a href="pages/mensajes-hmi.html">
+            📟 Mensajes HMI
+        </a>
+
+        <a href="pages/tecnicos.html">
+            👨‍🔧 Técnicos
+        </a>
+
+        <a href="pages/historial.html">
+            📋 Historial
+        </a>
+
+    </nav>
+
+
+    <!-- CABECERA -->
+
+    <header class="header">
+
+        <button
+            id="menuButton"
+            class="menu-button">
+
+            ☰
+
+        </button>
+
+        <h1>
+            🔧 Nueva Avería
+        </h1>
+
+        <p class="subtitle">
+
+            Registro de incidencia de producción
+
+        </p>
 
     </header>
 
-    <section class="actions">
+    <!-- CONTENIDO -->
 
-        <button class="action-btn new">
-            ➕ Nueva Avería
-        </button>
+    <main class="form-container">
 
-        <button class="action-btn history">
-            📋 Historial
-        </button>
+        <!-- MÁQUINA -->
 
-        <button class="action-btn email">
-            📧 Informe Turno
-        </button>
+        <section class="selection-section">
 
-    </section>
+            <h2>Máquina</h2>
 
-    <main>
+            <div
+                id="contenedor-maquinas"
+                class="selection-grid">
 
-        <h2 class="section-title">
-            Averías Activas
-        </h2>
+            </div>
 
-        <div class="cards">
+        </section>
 
-            <!-- Aquí entrarán dinámicamente -->
+        <!-- CÓDIGO HMI -->
 
-        </div>
+        <section class="selection-section">
+
+            <h2>Código HMI</h2>
+
+            <input
+                type="number"
+                id="codigoHMI"
+                class="tablet-input"
+                placeholder="Ejemplo: 104">
+
+        </section>
+
+        <!-- MENSAJE HMI -->
+
+        <section class="selection-section">
+
+            <h2>Mensaje HMI</h2>
+
+            <input
+                type="text"
+                id="mensajeHMI"
+                class="tablet-input"
+                placeholder="La descripción aparecerá automáticamente"
+                readonly>
+
+        </section>
+
+        <!-- COMENTARIOS -->
+
+        <section class="selection-section">
+
+            <h2>Comentarios Operario</h2>
+
+            <textarea
+                id="comentarios"
+                class="tablet-textarea"
+                placeholder="Describe brevemente lo que ocurre...">
+            </textarea>
+
+        </section>
+
+        <!-- BOTÓN -->
+
+        <section class="button-container">
+
+            <button
+                id="btnAbrirAveria"
+                class="btn-open">
+
+                🔴 ABRIR AVERÍA
+
+            </button>
+
+        </section>
 
     </main>
 
-    <script src="js/app.js"></script>
+    <!-- SCRIPTS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="js/supabase.js"></script>
+
+    <script src="js/index.js"></script>
+    
 
 </body>
 

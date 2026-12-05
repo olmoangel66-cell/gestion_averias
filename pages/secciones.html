@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Secciones</title>
+
+    <link
+        rel="stylesheet"
+        href="../css/styles.css">
+
+</head>
+
+<body>
+
+    <div
+        id="overlay"
+        class="overlay">
+    </div>
+
+    <nav
+        id="sideMenu"
+        class="side-menu">
+
+        <div class="menu-header">
+
+            <h2>Gestión Averías</h2>
+
+        </div>
+
+        <a href="../index.html">
+            🔧 Nueva Avería
+        </a>
+
+        <a href="maquinas.html">
+            ⚙️ Máquinas
+        </a>
+
+        <a href="fabricas.html">
+            🏭 Fábricas
+        </a>
+
+        <a href="secciones.html"
+           class="menu-active">
+            📍 Secciones
+        </a>
+
+        <a href="mensajes-hmi.html">
+            📟 Mensajes HMI
+        </a>
+
+    </nav>
+
+    <header class="header">
+
+        <button
+            id="menuButton"
+            class="menu-button">
+
+            ☰
+
+        </button>
+
+        <h1>
+            📍 Secciones
+        </h1>
+
+        <p class="subtitle">
+
+            Administración de secciones
+
+        </p>
+
+    </header>
+
+    <main class="form-container">
+
+        <section class="selection-section">
+
+            <h2>Nueva Sección</h2>
+
+            <input
+                id="nombreSeccion"
+                class="tablet-input"
+                placeholder="Ejemplo: Línea">
+
+            <br><br>
+
+            <button
+                id="btnGuardarSeccion"
+                class="btn-open">
+
+                Guardar Sección
+
+            </button>
+
+        </section>
+
+        <section class="selection-section">
+
+            <h2>Secciones Registradas</h2>
+
+            <div
+                id="listaSecciones"
+                class="admin-grid">
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="../js/supabase.js"></script>
+
+    <script src="../js/menu.js"></script>
+
+    <script src="../js/secciones.js"></script>
+
+</body>
+
+</html>
