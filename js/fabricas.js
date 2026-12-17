@@ -1,286 +1,93 @@
-//iniciocargar Fabricas
+// Inicio cargar fábricas
 async function cargarFabricas() {
 
+  const lista = document.getElementById("listaFabricas");
+
+  lista.textContent = "Cargando fábricas...";
+
+  try {
+
+    // Obtener sesión de Supabase
     const { data, error } =
-        await window.supabaseClient
-            .from("fabricas")
-            .select("*")
-            .order("nombre");
+      await window.supabaseClient.auth.getSession();
 
-    if (error) {
-
-        console.error(error);
-
-        return;
+    if (error || !data.session) {
+      throw new Error("No hay sesión activa en Supabase");
     }
 
-    const lista =
-        document.getElementById(
-            "listaFabricas"
-        );
+    // Consultar nuestra API con el token de Supabase
+    const response = await fetch(
+      "https://gestion-averias-api.onrender.com/api/factories",
+      {
+        headers: {
+          Authorization: `Bearer ${data.session.access_token}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Error HTTP: ${response.status}`);
+    }
+
+    const fabricas = await response.json();
+
+    console.log("FÁBRICAS MONGODB:", fabricas);
 
     lista.innerHTML = "";
 
-    data.forEach(fabrica => {
+    fabricas.forEach(fabrica => {
 
-        lista.innerHTML += `
+      const tarjeta = document.createElement("div");
+      tarjeta.className = "admin-card";
 
-            <div class="admin-card">
+      const titulo = document.createElement("div");
+      titulo.className = "admin-card-title";
+      titulo.textContent = fabrica.name;
 
-                <button
-                    class="card-menu-btn"
-                    onclick="toggleMenu(${fabrica.id})">
-
-                    ⋮
-
-                </button>
-
-                <div
-                    id="menu-${fabrica.id}"
-                    class="card-actions">
-
-                    <button
-                        onclick="editarFabrica(${fabrica.id}, '${fabrica.nombre}')">
-
-                        Editar
-
-                    </button>
-
-                    <button
-                        onclick="eliminarFabrica(${fabrica.id})">
-
-                        Eliminar
-
-                    </button>
-
-                </div>
-
-                <div class="admin-card-title">
-
-                    ${fabrica.nombre}
-
-                </div>
-
-            </div>
-
-        `;
+      tarjeta.appendChild(titulo);
+      lista.appendChild(tarjeta);
 
     });
 
-}
-//fin cargar Fabricas
-
-//incio guardar Fabricas
-async function guardarFabrica() {
-
-    const input =
-        document.getElementById(
-            "nombreFabrica"
-        );
-
-    const nombre =
-        input.value.trim();
-
-    if (!nombre) {
-
-        alert(
-            "Introduce una fábrica"
-        );
-
-        return;
+    if (fabricas.length === 0) {
+      lista.textContent = "No hay fábricas disponibles.";
     }
 
-    const { error } =
-        await window.supabaseClient
-            .from("fabricas")
-            .insert({
-                nombre
-            });
+  } catch (error) {
 
-    if (error) {
+    console.error("Error cargando fábricas:", error);
 
-        console.error(error);
+    lista.textContent =
+      "No se pudieron cargar las fábricas.";
 
-        alert(
-            "Error al guardar"
-        );
-
-        return;
-    }
-
-    input.value = "";
-
-    cargarFabricas();
+  }
 
 }
-//fin guardar Fabricas
+// Fin cargar fábricas
 
-//evento boton guardar fabrica
-document
-    .getElementById(
-        "btnGuardarFabrica"
-    )
-    .addEventListener(
-        "click",
-        guardarFabrica
-    );
-   
-//inicio eliminar Fabrica
-async function eliminarFabrica(id) {
+// Esperar a que Supabase tenga una sesión
+async function iniciarFabricas() {
 
-    if (
-        !confirm(
-            "¿Eliminar la fábrica?"
-        )
-    ) return;
+  const { data } =
+    await window.supabaseClient.auth.getSession();
 
-    const { error } =
-        await window.supabaseClient
-            .from("fabricas")
-            .delete()
-            .eq("id", id);
-
-    if (error) {
-
-        console.error(error);
-
-        return;
-    }
-
-    cargarFabricas();
+  if (data.session) {
+    await cargarFabricas();
+  } else {
+    document.getElementById("listaFabricas").textContent =
+      "Inicia sesión para consultar las fábricas.";
+  }
 
 }
-// fin eliminar Fabrica
 
-//inicio funcion de toggleMenu para mostrar y ocultar el menu de acciones de cada fabrica
-function toggleMenu(id) {
+// Cargar fábricas
+iniciarFabricas();
 
-    const menu =
-        document.getElementById(
-            `menu-${id}`
-        );
-
-    const estabaAbierto =
-        menu.classList.contains(
-            "show"
-        );
-
-    document
-        .querySelectorAll(
-            ".card-actions"
-        )
-        .forEach(m =>
-            m.classList.remove(
-                "show"
-            )
-        );
-
-    if (!estabaAbierto) {
-
-        menu.classList.add(
-            "show"
-        );
-
+// Actualizar cuando se inicia sesión
+window.supabaseClient.auth.onAuthStateChange(
+  (event) => {
+    if (event === "SIGNED_IN") {
+      setTimeout(cargarFabricas, 0);
     }
-
-}
-//fin funcion de toggleMenu para mostrar y ocultar el menu de acciones de cada fabrica
-
-//inicio editar Fabrica
-async function editarFabrica(
-    id,
-    nombreActual
-) {
-
-    const nuevoNombre =
-        prompt(
-            "Nombre de la fábrica",
-            nombreActual
-        );
-
-    if (
-        !nuevoNombre ||
-        nuevoNombre.trim() === ""
-    ) {
-        return;
-    }
-
-    const { error } =
-        await window.supabaseClient
-            .from("fabricas")
-            .update({
-                nombre:
-                    nuevoNombre.trim()
-            })
-            .eq("id", id);
-
-    if (error) {
-
-        console.error(error);
-
-        return;
-    }
-
-    cargarFabricas();
-
-}
-// fin editarFabrica
-
-//evento para cerrar los menus de acciones al hacer click fuera de ellos
-document.addEventListener(
-    "click",
-    event => {
-
-        const esMenu =
-            event.target.closest(
-                ".card-actions"
-            );
-
-        const esBoton =
-            event.target.closest(
-                ".card-menu-btn"
-            );
-
-        if (
-            !esMenu &&
-            !esBoton
-        ) {
-
-            document
-                .querySelectorAll(
-                    ".card-actions"
-                )
-                .forEach(menu =>
-                    menu.classList.remove(
-                        "show"
-                    )
-                );
-
-        }
-
-    }
+  }
 );
-
-//inicio evento para guardar fabrica al presionar Enter en el input
-document
-    .getElementById(
-        "nombreFabrica"
-    )
-    .addEventListener(
-        "keydown",
-        event => {
-
-            if (
-                event.key === "Enter"
-            ) {
-
-                guardarFabrica();
-
-            }
-
-        }
-    );
-//fin evento para guardar fabrica al presionar Enter en el input
-
-//cargar fabricas al cargar la pagina
-cargarFabricas();
