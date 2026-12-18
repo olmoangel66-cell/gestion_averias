@@ -73,7 +73,7 @@
 
         <p class="subtitle">
 
-            Administración de máquinas
+            Máquinas disponibles
 
         </p>
 
@@ -83,66 +83,18 @@
 
         <section class="selection-section">
 
-            <h2>Nueva Máquina</h2>
+            <h2>Seleccionar fábrica</h2>
 
-            <input
-                id="codigoMaquina"
-                class="tablet-input"
-                placeholder="Código máquina">
-
-            <br><br>
-
-            <input
-                id="nombreMaquina"
-                class="tablet-input"
-                placeholder="Nombre de la máquina">
-
-            <br><br>
-
-            <input
-                id="proyectosMaquina"
-                class="tablet-input"
-                placeholder="HHN,RHN">
-
-            <br><br>
-
-            <select
-                id="fabricaMaquina"
-                class="tablet-input">
-
-                <option value="">
-                    Seleccione fábrica
-                </option>
-
-            </select>
-
-            <br><br>
-
-            <select
-                id="seccionMaquina"
-                class="tablet-input">
-
-                <option value="">
-                    Seleccione sección
-                </option>
-
-            </select>
-
-            <br><br>
-
-            <button
-                id="btnGuardarMaquina"
-                class="btn-open">
-
-                Guardar Máquina
-
-            </button>
+            <div
+                id="listaFabricasMaquinas"
+                class="admin-grid">
+            </div>
 
         </section>
 
         <section class="selection-section">
 
-            <h2>Máquinas Registradas</h2>
+            <h2>Máquinas Disponibles</h2>
 
             <div
                 id="listaMaquinas"
@@ -159,6 +111,8 @@
     <script src="../js/supabase.js"></script>
 
     <script src="../js/menu.js"></script>
+
+    <script src="../js/auth.js"></script>
 
     <script src="../js/maquinas.js"></script>
 

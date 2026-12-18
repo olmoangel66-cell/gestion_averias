@@ -1,496 +1,209 @@
+const API_URL = "https://gestion-averias-api.onrender.com";
 
-let maquinaEditando = null;
+// Obtener token de Supabase
+async function obtenerToken() {
 
+    const { data, error } =
+        await window.supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+        throw new Error("No hay sesión activa en Supabase");
+    }
+
+    return data.session.access_token;
+}
+
+
+// Cargar fábricas desde MongoDB
+let fabricaSeleccionada = null;
+
+// Cargar fábricas como tarjetas
 async function cargarFabricas() {
 
-    const { data, error } =
-        await window.supabaseClient
-            .from("fabricas")
-            .select("*")
-            .order("nombre");
+    const contenedor =
+        document.getElementById("listaFabricasMaquinas");
 
-    if (error) {
+    contenedor.textContent = "Cargando fábricas...";
 
-        console.error(error);
+    try {
 
-        return;
-    }
+        const token = await obtenerToken();
 
-    const select =
-        document.getElementById(
-            "fabricaMaquina"
+        const response = await fetch(
+            `${API_URL}/api/factories`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
         );
 
-    select.innerHTML = `
-        <option value="">
-            Seleccione fábrica
-        </option>
-    `;
+        if (!response.ok) {
+            throw new Error(`Error HTTP: ${response.status}`);
+        }
 
-    data.forEach(fabrica => {
+        const fabricas = await response.json();
 
-        select.innerHTML += `
+        contenedor.replaceChildren();
 
-            <option
-                value="${fabrica.id}">
+        fabricas.forEach(fabrica => {
 
-                ${fabrica.nombre}
+            const tarjeta = document.createElement("button");
 
-            </option>
+            tarjeta.type = "button";
+            tarjeta.className = "admin-card";
+            tarjeta.style.cursor = "pointer";
 
-        `;
+            const titulo = document.createElement("div");
+            titulo.className = "admin-card-title";
+            titulo.textContent = fabrica.name;
 
-    });
+            tarjeta.appendChild(titulo);
+
+            tarjeta.addEventListener("click", () => {
+
+                fabricaSeleccionada = fabrica._id;
+
+                // Resaltar fábrica seleccionada
+                contenedor
+                    .querySelectorAll(".admin-card")
+                    .forEach(card => {
+                        card.style.border = "";
+                        card.setAttribute("aria-pressed", "false");
+                    });
+
+                tarjeta.style.border = "3px solid #0078d4";
+                tarjeta.setAttribute("aria-pressed", "true");
+
+                cargarMaquinas();
+
+            });
+
+            tarjeta.setAttribute("aria-pressed", "false");
+            contenedor.appendChild(tarjeta);
+
+        });
+
+        if (fabricas.length === 0) {
+            contenedor.textContent = "No hay fábricas disponibles.";
+        }
+
+    } catch (error) {
+
+        console.error("Error cargando fábricas:", error);
+
+        contenedor.textContent =
+            "No se pudieron cargar las fábricas.";
+
+    }
 
 }
 
-async function cargarSecciones() {
-
-    const { data, error } =
-        await window.supabaseClient
-            .from("secciones")
-            .select("*")
-            .order("nombre");
-
-    if (error) {
-
-        console.error(error);
-
-        return;
-    }
-
-    const select =
-        document.getElementById(
-            "seccionMaquina"
-        );
-
-    select.innerHTML = `
-        <option value="">
-            Seleccione sección
-        </option>
-    `;
-
-    data.forEach(seccion => {
-
-        select.innerHTML += `
-
-            <option
-                value="${seccion.id}">
-
-                ${seccion.nombre}
-
-            </option>
-
-        `;
-
-    });
-
-}
-
+// Cargar máquinas de la fábrica seleccionada
 async function cargarMaquinas() {
 
-    const { data, error } =
-    
-        await window.supabaseClient
-            .from("maquinas")
-            .select(`
-                *,
-                fabricas(nombre),
-                secciones(nombre)
-            `)
-            .order("codigo");
-
-    if (error) {
-
-        console.error(error);
-
-        return;
-    }
+    const fabricaId = fabricaSeleccionada;
 
     const lista =
-        document.getElementById(
-            "listaMaquinas"
-        );
+        document.getElementById("listaMaquinas");
 
-    lista.innerHTML = "";
+    lista.replaceChildren();
 
-    data.forEach(maquina => {
-
-        lista.innerHTML += `
-
-            <div class="admin-card">
-
-                <button
-                    class="card-menu-btn"
-                    onclick="toggleMenu(${maquina.id})">
-
-                    ⋮
-
-                </button>
-
-                <div
-                    id="menu-${maquina.id}"
-                    class="card-actions">
-
-                    <button
-                        onclick="editarMaquina(${maquina.id})">
-
-                        Editar
-
-                    </button>
-
-                    <button
-                        onclick="eliminarMaquina(${maquina.id})">
-
-                        Eliminar
-
-                    </button>
-
-                </div>
-
-                <div class="admin-card-title">
-
-                    ${maquina.codigo}
-
-                </div>
-
-                <div>
-
-                    ${maquina.nombre}
-
-                </div>
-
-                <br>
-
-                <small>
-
-                    ${maquina.proyectos || ""}
-
-                </small>
-
-                <br>
-
-                <small>
-
-                    ${maquina.fabricas?.nombre || ""}
-                    ·
-                    ${maquina.secciones?.nombre || ""}
-
-                </small>
-
-            </div>
-
-        `;
-
-    });
-
-}
-
-async function guardarMaquina() {
-
-    const codigo =
-        document
-            .getElementById(
-                "codigoMaquina"
-            )
-            .value
-            .trim();
-
-    const nombre =
-        document
-            .getElementById(
-                "nombreMaquina"
-            )
-            .value
-            .trim();
-
-    const proyectos =
-        document
-            .getElementById(
-                "proyectosMaquina"
-            )
-            .value
-            .trim();
-
-    const fabrica_id =
-        document
-            .getElementById(
-                "fabricaMaquina"
-            )
-            .value;
-
-    const seccion_id =
-        document
-            .getElementById(
-                "seccionMaquina"
-            )
-            .value;
-
-    if (
-        !codigo ||
-        !nombre
-    ) {
-
-        alert(
-            "Código y nombre son obligatorios"
-        );
-
+    if (!fabricaId) {
+        lista.textContent = "Selecciona una fábrica.";
         return;
     }
 
-    let error = null;
+    lista.textContent = "Cargando máquinas...";
 
-    //inicio guardar maquina
+    try {
 
-    if (maquinaEditando) {
+        const token = await obtenerToken();
 
-        const resultado =
-            await window.supabaseClient
-                .from("maquinas")
-                .update({
+        const response = await fetch(
+            `${API_URL}/api/machines?factoryId=${encodeURIComponent(fabricaId)}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
 
-                    codigo,
+        if (!response.ok) {
+            throw new Error(`Error HTTP: ${response.status}`);
+        }
 
-                    nombre,
+        const maquinas = await response.json();
 
-                    proyectos,
+        lista.replaceChildren();
 
-                    fabrica_id,
+        if (maquinas.length === 0) {
+            lista.textContent = "No hay máquinas en esta fábrica.";
+            return;
+        }
 
-                    seccion_id
+        maquinas.forEach(maquina => {
 
-                })
-                .eq(
-                    "id",
-                    maquinaEditando
-                );
+            const tarjeta = document.createElement("div");
+            tarjeta.className = "admin-card";
 
-        error = resultado.error;
+            const titulo = document.createElement("div");
+            titulo.className = "admin-card-title";
+            titulo.textContent = maquina.name;
 
+            const descripcion = document.createElement("p");
+            descripcion.textContent = maquina.description || "";
+
+            const estado = document.createElement("small");
+            estado.textContent = `Estado: ${maquina.status || "Sin definir"}`;
+
+            tarjeta.appendChild(titulo);
+            tarjeta.appendChild(descripcion);
+            tarjeta.appendChild(estado);
+
+            lista.appendChild(tarjeta);
+
+        });
+
+    } catch (error) {
+
+        console.error("Error cargando máquinas:", error);
+
+        lista.textContent =
+            "No se pudieron cargar las máquinas.";
+
+    }
+
+}
+
+
+// Inicializar pantalla
+async function iniciarMaquinas() {
+
+    const { data } =
+        await window.supabaseClient.auth.getSession();
+
+    if (data.session) {
+        await cargarFabricas();
     } else {
-
-        const resultado =
-            await window.supabaseClient
-                .from("maquinas")
-                .insert({
-
-                    codigo,
-
-                    nombre,
-
-                    proyectos,
-
-                    fabrica_id,
-
-                    seccion_id
-
-                });
-
-        error = resultado.error;
-
-    }
-    //fin guardar maquina
-
-    if (error) {
-
-        console.error(error);
-
-        alert(
-            "Error al guardar"
-        );
-
-        return;
-    }
-
-    document.getElementById(
-        "codigoMaquina"
-    ).value = "";
-
-    document.getElementById(
-        "nombreMaquina"
-    ).value = "";
-
-    document.getElementById(
-        "proyectosMaquina"
-    ).value = "";
-
-    document.getElementById(
-        "fabricaMaquina"
-    ).value = "";
-
-    document.getElementById(
-        "seccionMaquina"
-    ).value = "";
-
-    maquinaEditando = null;
-
-    document.getElementById(
-        "btnGuardarMaquina"
-    ).textContent =
-        "Guardar Máquina";
-
-    cargarMaquinas();
-
-}
-
-async function eliminarMaquina(id) {
-
-    if (
-        !confirm(
-            "¿Eliminar la máquina?"
-        )
-    ) {
-        return;
-    }
-
-    const { error } =
-        await window.supabaseClient
-            .from("maquinas")
-            .delete()
-            .eq("id", id);
-
-    if (error) {
-
-        console.error(error);
-
-        return;
-    }
-
-    cargarMaquinas();
-
-}
-
-async function editarMaquina(id) {
-
-    const { data, error } =
-        await window.supabaseClient
-            .from("maquinas")
-            .select("*")
-            .eq("id", id)
-            .single();
-
-    if (error) {
-
-        console.error(error);
-
-        return;
-
-    }
-
-    maquinaEditando = id;
-
-    document.getElementById(
-        "codigoMaquina"
-    ).value = data.codigo;
-
-    document.getElementById(
-        "nombreMaquina"
-    ).value = data.nombre;
-
-    document.getElementById(
-        "proyectosMaquina"
-    ).value = data.proyectos || "";
-
-    document.getElementById(
-        "fabricaMaquina"
-    ).value = data.fabrica_id;
-
-    document.getElementById(
-        "seccionMaquina"
-    ).value = data.seccion_id;
-
-    document.getElementById(
-        "btnGuardarMaquina"
-    ).textContent =
-        "💾 Actualizar Máquina";
-
-    window.scrollTo({
-
-        top: 0,
-
-        behavior: "smooth"
-
-    });
-
-}
-
-function toggleMenu(id) {
-
-    const menu =
-        document.getElementById(
-            `menu-${id}`
-        );
-
-    const abierto =
-        menu.classList.contains(
-            "show"
-        );
-
-    document
-        .querySelectorAll(
-            ".card-actions"
-        )
-        .forEach(menu =>
-            menu.classList.remove(
-                "show"
-            )
-        );
-
-    if (!abierto) {
-
-        menu.classList.add(
-            "show"
-        );
-
+        document.getElementById("listaMaquinas").textContent =
+            "Inicia sesión para consultar las máquinas.";
     }
 
 }
 
-document.addEventListener(
-    "click",
-    event => {
 
-        const esMenu =
-            event.target.closest(
-                ".card-actions"
-            );
+// Cargar después de iniciar sesión
+window.supabaseClient.auth.onAuthStateChange(
+    (event) => {
 
-        const esBoton =
-            event.target.closest(
-                ".card-menu-btn"
-            );
-
-        if (
-            !esMenu &&
-            !esBoton
-        ) {
-
-            document
-                .querySelectorAll(
-                    ".card-actions"
-                )
-                .forEach(menu =>
-                    menu.classList.remove(
-                        "show"
-                    )
-                );
-
+        if (event === "SIGNED_IN") {
+            setTimeout(iniciarMaquinas, 0);
         }
 
     }
 );
 
-document
-    .getElementById(
-        "btnGuardarMaquina"
-    )
-    .addEventListener(
-        "click",
-        guardarMaquina
-    );
 
-cargarFabricas();
-
-cargarSecciones();
-
-cargarMaquinas();
+// Cargar al abrir la página
+iniciarMaquinas();
