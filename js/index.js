@@ -5,6 +5,9 @@ const API_URL = "https://gestion-averias-api.onrender.com";
 const contenedorFabricas =
     document.getElementById("contenedor-fabricas");
 
+const contenedorSecciones =
+    document.getElementById("contenedor-secciones");
+
 const contenedorMaquinas =
     document.getElementById("contenedor-maquinas");
 
@@ -15,8 +18,11 @@ const inputMensaje =
     document.getElementById("mensajeHMI");
 
 let fabricaSeleccionada = null;
+let seccionSeleccionada = null;
 let maquinaSeleccionada = null;
 
+let maquinasFabrica = [];
+let relacionesSecciones = [];
 
 // Obtener token de Supabase
 async function obtenerToken() {
@@ -66,10 +72,10 @@ async function cargarFabricas() {
             tarjeta.className = "select-card";
             tarjeta.textContent = fabrica.name;
 
-            tarjeta.addEventListener("click", () => {
+            tarjeta.addEventListener("click", async () => {
 
                 fabricaSeleccionada = fabrica;
-
+                seccionSeleccionada = null;
                 maquinaSeleccionada = null;
 
                 contenedorFabricas
@@ -86,7 +92,8 @@ async function cargarFabricas() {
                 inputCodigo.value = "";
                 inputMensaje.value = "";
 
-                cargarMaquinas(fabrica._id);
+                await cargarMaquinas(fabrica._id);
+                await cargarSecciones();
 
             });
 
@@ -126,49 +133,9 @@ async function cargarMaquinas(fabricaId) {
             throw new Error(`Error HTTP: ${response.status}`);
         }
 
-        const maquinas = await response.json();
+        maquinasFabrica = await response.json();
 
-        contenedorMaquinas.replaceChildren();
-
-        maquinas.forEach(maquina => {
-
-            const tarjeta = document.createElement("button");
-
-            tarjeta.type = "button";
-            tarjeta.className = "select-card";
-            tarjeta.textContent = maquina.name;
-
-            tarjeta.addEventListener("click", () => {
-
-                maquinaSeleccionada = maquina;
-
-                contenedorMaquinas
-                    .querySelectorAll(".select-card")
-                    .forEach(card =>
-                        card.classList.remove("selected")
-                    );
-
-                tarjeta.classList.add("selected");
-
-                inputCodigo.value = "";
-                inputMensaje.value = "";
-
-                console.log(
-                    "Máquina seleccionada:",
-                    maquina.name,
-                    maquina._id
-                );
-
-            });
-
-            contenedorMaquinas.appendChild(tarjeta);
-
-        });
-
-        if (maquinas.length === 0) {
-            contenedorMaquinas.textContent =
-                "No hay máquinas en esta fábrica.";
-        }
+        mostrarMaquinasFiltradas();
 
     } catch (error) {
 
@@ -181,6 +148,164 @@ async function cargarMaquinas(fabricaId) {
 
 }
 
+//inicio guardar Seccion
+// Cargar secciones y relaciones desde Supabase
+async function cargarSecciones() {
+
+    contenedorSecciones.textContent = "Cargando secciones...";
+
+    try {
+
+        const [resultadoSecciones, resultadoRelaciones] =
+            await Promise.all([
+
+                window.supabaseClient
+                    .from("secciones")
+                    .select("id, nombre")
+                    .eq("activa", true)
+                    .order("nombre"),
+
+                window.supabaseClient
+                    .from("maquinas_secciones")
+                    .select("maquina_mongo_id, seccion_id")
+
+            ]);
+
+        console.log("SECCIONES:", resultadoSecciones);
+        console.log("RELACIONES:", resultadoRelaciones);
+
+        if (resultadoSecciones.error) {
+            throw resultadoSecciones.error;
+        }
+
+        if (resultadoRelaciones.error) {
+            throw resultadoRelaciones.error;
+        }
+
+        relacionesSecciones = resultadoRelaciones.data;
+
+        contenedorSecciones.replaceChildren();
+
+        // Tarjeta para mostrar todas las máquinas
+        crearTarjetaSeccion("Todas", null);
+
+        resultadoSecciones.data.forEach(seccion => {
+
+            crearTarjetaSeccion(
+                seccion.nombre,
+                seccion.id
+            );
+
+        });
+
+    } catch (error) {
+
+        console.error("Error cargando secciones:", error);
+
+        contenedorSecciones.textContent =
+            "No se pudieron cargar las secciones.";
+
+    }
+
+}
+
+
+//Crear tarjeta de sección
+function crearTarjetaSeccion(nombre, id) {
+
+    const tarjeta = document.createElement("button");
+
+    tarjeta.type = "button";
+    tarjeta.className = "select-card";
+    tarjeta.textContent = nombre;
+
+    tarjeta.addEventListener("click", async () => {
+
+        seccionSeleccionada = id;
+        maquinaSeleccionada = null;
+
+        inputCodigo.value = "";
+        inputMensaje.value = "";
+
+        contenedorSecciones
+            .querySelectorAll(".select-card")
+            .forEach(card =>
+                card.classList.remove("selected")
+            );
+
+        tarjeta.classList.add("selected");
+
+        mostrarMaquinasFiltradas();
+
+    });
+
+    contenedorSecciones.appendChild(tarjeta);
+
+}
+// fin guardar Seccion
+
+//inicio mostrar maquinas filtradas por seccion
+// Mostrar máquinas según la sección seleccionada
+function mostrarMaquinasFiltradas() {
+
+    let maquinas = maquinasFabrica;
+
+    if (seccionSeleccionada !== null) {
+
+        const idsMaquinas = relacionesSecciones
+            .filter(relacion =>
+                relacion.seccion_id === seccionSeleccionada
+            )
+            .map(relacion =>
+                relacion.maquina_mongo_id
+            );
+
+        maquinas = maquinasFabrica.filter(maquina =>
+            idsMaquinas.includes(maquina._id)
+        );
+
+    }
+
+    contenedorMaquinas.replaceChildren();
+
+    if (maquinas.length === 0) {
+        contenedorMaquinas.textContent =
+            "No hay máquinas en esta sección.";
+        return;
+    }
+
+    maquinas.forEach(maquina => {
+
+        const tarjeta = document.createElement("button");
+
+        tarjeta.type = "button";
+        tarjeta.className = "select-card";
+        tarjeta.textContent = maquina.name;
+
+        tarjeta.addEventListener("click", async () => {
+
+            maquinaSeleccionada = maquina;
+
+            contenedorMaquinas
+                .querySelectorAll(".select-card")
+                .forEach(card =>
+                    card.classList.remove("selected")
+                );
+
+            tarjeta.classList.add("selected");
+
+            inputCodigo.value = "";
+            inputMensaje.value = "";
+
+        });
+
+        contenedorMaquinas.appendChild(tarjeta);
+
+    });
+
+}
+
+//fin mostrar maquinas filtradas por seccion
 
 // Código HMI
 inputCodigo.addEventListener("input", () => {
