@@ -598,3 +598,55 @@ main {
     font-weight: 600;
 
 }
+
+/* Fábrica seleccionada en administración de secciones */
+
+#listaFabricasSecciones .admin-card {
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+#listaFabricasSecciones .admin-card.selected {
+    border: 3px solid #0078d4;
+    background-color: #e8f3ff;
+}
+
+/* SECCIÓN SELECCIONADA */
+
+#listaSecciones .admin-card {
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+#listaSecciones .admin-card.selected {
+    border: 3px solid #0078d4;
+    background-color: #e8f3ff;
+}
+
+/* Botón de selección dentro de tarjeta de sección */
+
+#listaSecciones .section-select-btn {
+    display: block;
+    width: 100%;
+    padding: 15px 35px 15px 10px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Mantener el borde azul en la tarjeta seleccionada */
+
+#listaSecciones .admin-card.selected {
+    border: 3px solid #0078d4;
+    background-color: #e8f3ff;
+}
+
+/* Posición del menú de tres puntos */
+
+#listaSecciones .admin-card {
+    position: relative;
+}

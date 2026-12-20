@@ -1,92 +1,289 @@
-//iniciocargar Secciones
-async function cargarSecciones() {
+console.log("SECCIONES.JS CARGADO");
 
+const API_SECCIONES = "https://gestion-averias-api.onrender.com";
+
+const listaFabricas = document.getElementById("listaFabricasSecciones");
+const listaSecciones = document.getElementById("listaSecciones");
+const listaMaquinas = document.getElementById("listaAsignacionMaquinas");
+
+const inputNombre = document.getElementById("nombreSeccion");
+const btnGuardar = document.getElementById("btnGuardarSeccion");
+
+let fabricaSeleccionada = null;
+let seccionSeleccionada = null;
+
+let secciones = [];
+let asignaciones = [];
+let maquinasFabrica = [];
+
+
+// Obtener token de Supabase
+async function obtenerToken() {
+
+    const { data, error } =
+        await window.supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+        throw new Error("No hay sesión activa");
+    }
+
+    return data.session.access_token;
+}
+
+// Consultar nuestra API
+async function consultarAPI(ruta) {
+
+    const token = await obtenerToken();
+
+    const response = await fetch(
+        `${API_SECCIONES}${ruta}`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error(`Error HTTP ${response.status}`);
+    }
+
+    return response.json();
+}
+
+// Cargar fábricas como tarjetas seleccionables
+async function cargarFabricasSecciones() {
+
+    listaFabricas.textContent = "Cargando fábricas...";
+
+    try {
+
+        const fabricas = await consultarAPI("/api/factories");
+
+        listaFabricas.replaceChildren();
+
+        fabricas.forEach(fabrica => {
+
+            const tarjeta = document.createElement("button");
+
+            tarjeta.type = "button";
+            tarjeta.className = "admin-card";
+            tarjeta.textContent = fabrica.name;
+            tarjeta.setAttribute("aria-pressed", "false");
+
+            tarjeta.addEventListener("click", async () => {
+
+                // Guardar fábrica seleccionada
+                fabricaSeleccionada = fabrica;
+
+                // Reiniciar filtro de sección
+                seccionSeleccionada = null;
+
+                // Resaltar fábrica seleccionada
+                listaFabricas
+                    .querySelectorAll(".admin-card")
+                    .forEach(card => {
+                        card.classList.remove("selected");
+                        card.setAttribute("aria-pressed", "false");
+                    });
+
+                tarjeta.classList.add("selected");
+                tarjeta.setAttribute("aria-pressed", "true");
+
+                // Seleccionar visualmente la tarjeta Todas
+                listaSecciones
+                    .querySelectorAll(".admin-card")
+                    .forEach(card => {
+                        card.classList.remove("selected");
+                        card.setAttribute("aria-pressed", "false");
+                    });
+
+                const tarjetaTodas =
+                    listaSecciones.querySelector(".admin-card");
+
+                if (tarjetaTodas) {
+                    tarjetaTodas.classList.add("selected");
+
+                    const botonTodas = tarjetaTodas.querySelector(".section-select-btn");
+                    
+                    if (botonTodas) {
+                        botonTodas.setAttribute("aria-pressed", "true");
+                    }
+
+                }
+
+                console.log(
+                    "Fábrica seleccionada:",
+                    fabrica.name
+                );
+
+                // Cargar todas las máquinas de la nueva fábrica
+                await cargarMaquinasSecciones();
+
+            });
+
+            listaFabricas.appendChild(tarjeta);
+
+        });
+
+    } catch (error) {
+
+        console.error("Error cargando fábricas:", error);
+
+        listaFabricas.textContent =
+            "No se pudieron cargar las fábricas.";
+
+    }
+
+}
+
+// Cargar secciones desde Supabase
+async function cargarSecciones() {
+ 
     const { data, error } =
         await window.supabaseClient
             .from("secciones")
-            .select("*")
+            .select("id, nombre, activa")
             .order("nombre");
-
+ 
     if (error) {
-
         console.error(error);
-
+        listaSecciones.textContent = "Error cargando secciones";
         return;
     }
+ 
+    secciones = data;
+ 
+    listaSecciones.replaceChildren();
+ 
+    // Tarjeta Todas
+    crearTarjetaSeccion("Todas", null);
+ 
+    // Tarjetas de secciones
+    secciones
+        .filter(s => s.activa)
+        .forEach(seccion => {
+            crearTarjetaSeccion(seccion.nombre, seccion.id);
+        });
+ 
+}
 
-    const lista =
-        document.getElementById(
-            "listaSecciones"
-        );
+// Crear tarjeta de sección con menú de acciones
+function crearTarjetaSeccion(nombre, id) {
 
-    lista.innerHTML = "";
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "admin-card";
 
-    data.forEach(seccion => {
+    // Botón para seleccionar la sección
+    const botonSeleccion = document.createElement("button");
 
-        lista.innerHTML += `
+    botonSeleccion.type = "button";
+    botonSeleccion.className = "section-select-btn";
+    botonSeleccion.textContent = nombre;
+    botonSeleccion.setAttribute("aria-pressed", "false");
 
-            <div class="admin-card">
+    botonSeleccion.addEventListener("click", () => {
 
-                <button
-                    class="card-menu-btn"
-                    onclick="toggleMenu(${seccion.id})">
+        seccionSeleccionada = id;
 
-                    ⋮
+        // Quitar selección anterior
+        listaSecciones
+            .querySelectorAll(".admin-card")
+            .forEach(card => {
+                card.classList.remove("selected");
+            });
 
-                </button>
+        listaSecciones
+            .querySelectorAll(".section-select-btn")
+            .forEach(btn => {
+                btn.setAttribute("aria-pressed", "false");
+            });
 
-                <div
-                    id="menu-${seccion.id}"
-                    class="card-actions">
+        tarjeta.classList.add("selected");
+        botonSeleccion.setAttribute("aria-pressed", "true");
 
-                    <button
-                        onclick="editarSeccion(${seccion.id}, '${seccion.nombre}')">
-
-                        Editar
-
-                    </button>
-
-                    <button
-                        onclick="eliminarSeccion(${seccion.id})">
-
-                        Eliminar
-
-                    </button>
-
-                </div>
-
-                <div class="admin-card-title">
-
-                    ${seccion.nombre}
-
-                </div>
-
-            </div>
-
-        `;
+        mostrarMaquinasFiltradas();
 
     });
 
-}
-//fin cargar seccions
+    tarjeta.appendChild(botonSeleccion);
 
-//incio guardar seccions
+    // La tarjeta Todas no tiene editar ni eliminar
+    if (id === null) {
+        listaSecciones.appendChild(tarjeta);
+        return;
+    }
+
+    const seccion = secciones.find(s => s.id === id);
+
+    if (!seccion) {
+        listaSecciones.appendChild(tarjeta);
+        return;
+    }
+
+    // Botón de tres puntos
+    const botonMenu = document.createElement("button");
+
+    botonMenu.type = "button";
+    botonMenu.className = "card-menu-btn";
+    botonMenu.textContent = "⋮";
+    botonMenu.setAttribute("aria-label", `Opciones de ${nombre}`);
+
+    // Menú desplegable
+    const menu = document.createElement("div");
+    menu.className = "card-actions";
+
+    const botonEditar = document.createElement("button");
+    botonEditar.type = "button";
+    botonEditar.textContent = "Editar";
+
+    botonEditar.addEventListener("click", async () => {
+        menu.classList.remove("show");
+        await editarSeccion(seccion);
+    });
+
+    const botonEliminar = document.createElement("button");
+    botonEliminar.type = "button";
+    botonEliminar.textContent = "Eliminar";
+
+    botonEliminar.addEventListener("click", async () => {
+        menu.classList.remove("show");
+        await eliminarSeccion(seccion);
+    });
+
+    menu.append(botonEditar, botonEliminar);
+
+    botonMenu.addEventListener("click", event => {
+
+        event.stopPropagation();
+
+        const estabaAbierto = menu.classList.contains("show");
+
+        // Cerrar otros menús
+        listaSecciones
+            .querySelectorAll(".card-actions")
+            .forEach(m => m.classList.remove("show"));
+
+        if (!estabaAbierto) {
+            menu.classList.add("show");
+        }
+
+    });
+
+    tarjeta.append(botonMenu, menu);
+
+    listaSecciones.appendChild(tarjeta);
+
+}
+
+
+// Crear sección
 async function guardarSeccion() {
 
-    const input =
-        document.getElementById(
-            "nombreSeccion"
-        );
-
-    const nombre =
-        input.value.trim();
+    const nombre = inputNombre.value.trim();
 
     if (!nombre) {
-
-        alert(
-            "Introduce una sección"
-        );
-
+        alert("Introduce el nombre de la sección");
         return;
     }
 
@@ -94,193 +291,310 @@ async function guardarSeccion() {
         await window.supabaseClient
             .from("secciones")
             .insert({
-                nombre
+                nombre,
+                activa: true
             });
 
     if (error) {
-
         console.error(error);
-
-        alert(
-            "Error al guardar"
-        );
-
+        alert("Error al guardar sección");
         return;
     }
 
-    input.value = "";
+    inputNombre.value = "";
 
-    cargarSecciones();
+    await cargarSecciones();
+
+    if (fabricaSeleccionada) {
+        await cargarMaquinasSecciones();
+    }
 
 }
-//fin guardar secciones
 
-//evento boton guardar seccion
-document
-    .getElementById(
-        "btnGuardarSeccion"
-    )
-    .addEventListener(
-        "click",
-        guardarSeccion
+// Editar sección
+async function editarSeccion(seccion) {
+
+    const nombre = prompt(
+        "Nuevo nombre de la sección:",
+        seccion.nombre
     );
-   
-//inicio eliminar Seccion
-async function eliminarSeccion(id) {
 
-    if (
-        !confirm(
-            "¿Eliminar la sección?"
-        )
-    ) return;
-
-    const { error } =
-        await window.supabaseClient
-            .from("secciones")
-            .delete()
-            .eq("id", id);
-
-    if (error) {
-
-        console.error(error);
-
-        return;
-    }
-
-    cargarSecciones();
-
-}
-// fin eliminar Seccion
-
-//inicio funcion de toggleMenu para mostrar y ocultar el menu de acciones de cada seccion
-function toggleMenu(id) {
-
-    const menu =
-        document.getElementById(
-            `menu-${id}`
-        );
-
-    const estabaAbierto =
-        menu.classList.contains(
-            "show"
-        );
-
-    document
-        .querySelectorAll(
-            ".card-actions"
-        )
-        .forEach(m =>
-            m.classList.remove(
-                "show"
-            )
-        );
-
-    if (!estabaAbierto) {
-
-        menu.classList.add(
-            "show"
-        );
-
-    }
-
-}
-//fin funcion de toggleMenu para mostrar y ocultar el menu de acciones de cada seccion
-
-//inicio editar seccion
-async function editarSeccion(
-    id,
-    nombreActual
-) {
-
-    const nuevoNombre =
-        prompt(
-            "Nombre de la sección",
-            nombreActual
-        );
-
-    if (
-        !nuevoNombre ||
-        nuevoNombre.trim() === ""
-    ) {
-        return;
-    }
+    if (!nombre || !nombre.trim()) return;
 
     const { error } =
         await window.supabaseClient
             .from("secciones")
             .update({
-                nombre:
-                    nuevoNombre.trim()
+                nombre: nombre.trim()
             })
-            .eq("id", id);
+            .eq("id", seccion.id);
 
     if (error) {
-
         console.error(error);
+        alert("Error al editar sección");
+        return;
+    }
+
+    await cargarSecciones();
+
+    if (fabricaSeleccionada) {
+        await cargarMaquinasSecciones();
+    }
+
+}
+
+// Eliminar sección
+async function eliminarSeccion(seccion) {
+
+    if (!confirm(`¿Eliminar la sección ${seccion.nombre}?`)) {
+        return;
+    }
+
+    const { error } =
+        await window.supabaseClient
+            .from("secciones")
+            .delete()
+            .eq("id", seccion.id);
+
+    if (error) {
+        console.error(error);
+        alert(
+            "No se puede eliminar la sección. " +
+            "Comprueba si tiene máquinas asignadas."
+        );
+        return;
+    }
+
+    await cargarSecciones();
+
+    if (fabricaSeleccionada) {
+        await cargarMaquinasSecciones();
+    }
+
+}
+
+
+// Cargar máquinas y asignaciones
+async function cargarMaquinasSecciones() {
+
+    if (!fabricaSeleccionada) return;
+
+    listaMaquinas.textContent = "Cargando máquinas...";
+
+    try {
+
+        const [maquinas, resultado] = await Promise.all([
+
+            consultarAPI(
+                `/api/machines?factoryId=${encodeURIComponent(
+                    fabricaSeleccionada._id
+                )}`
+            ),
+
+            window.supabaseClient
+                .from("maquinas_secciones")
+                .select("maquina_mongo_id, seccion_id")
+
+        ]);
+
+        if (resultado.error) {
+            throw resultado.error;
+        }
+
+        maquinasFabrica = maquinas;
+        asignaciones = resultado.data;
+
+        mostrarMaquinasFiltradas();
+
+    } catch (error) {
+
+        console.error("Error cargando máquinas:", error);
+
+        listaMaquinas.textContent =
+            "Error cargando máquinas";
+
+    }
+
+}
+
+// Mostrar máquinas filtradas por sección
+function mostrarMaquinasFiltradas() {
+
+    let maquinas = maquinasFabrica;
+
+    // Filtrar por sección si hay una seleccionada
+    if (seccionSeleccionada !== null) {
+
+        const idsMaquinas = asignaciones
+            .filter(asignacion =>
+                asignacion.seccion_id === seccionSeleccionada
+            )
+            .map(asignacion =>
+                asignacion.maquina_mongo_id
+            );
+
+        maquinas = maquinasFabrica.filter(maquina =>
+            idsMaquinas.includes(maquina._id)
+        );
+
+    }
+
+    listaMaquinas.replaceChildren();
+
+    if (maquinas.length === 0) {
+
+        listaMaquinas.textContent =
+            "No hay máquinas para este filtro.";
 
         return;
     }
 
-    cargarSecciones();
+    maquinas.forEach(maquina => {
 
-}
-// fin editar Seccion
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "admin-card";
 
-//evento para cerrar los menus de acciones al hacer click fuera de ellos
-document.addEventListener(
-    "click",
-    event => {
+        const titulo = document.createElement("div");
+        titulo.className = "admin-card-title";
+        titulo.textContent = maquina.name;
 
-        const esMenu =
-            event.target.closest(
-                ".card-actions"
-            );
+        const selector = document.createElement("select");
+        selector.className = "tablet-input";
 
-        const esBoton =
-            event.target.closest(
-                ".card-menu-btn"
-            );
+        selector.add(new Option("Sin sección", ""));
 
-        if (
-            !esMenu &&
-            !esBoton
-        ) {
+        secciones
+            .filter(s => s.activa)
+            .forEach(seccion => {
 
-            document
-                .querySelectorAll(
-                    ".card-actions"
-                )
-                .forEach(menu =>
-                    menu.classList.remove(
-                        "show"
-                    )
+                selector.add(
+                    new Option(seccion.nombre, seccion.id)
                 );
 
+            });
+
+        const asignacion = asignaciones.find(
+            a => a.maquina_mongo_id === maquina._id
+        );
+
+        if (asignacion) {
+            selector.value = String(asignacion.seccion_id);
         }
 
-    }
-);
+        // Guardar cambios de sección
+        selector.addEventListener("change", async () => {
 
-//inicio evento para guardar fabrica al presionar Enter en el input
-document
-    .getElementById(
-        "nombreSeccion"
-    )
-    .addEventListener(
-        "keydown",
-        event => {
+            const nuevaSeccion = selector.value;
 
-            if (
-                event.key === "Enter"
-            ) {
+            selector.disabled = true;
 
-                guardarSeccion();
+            let error;
+
+            if (nuevaSeccion) {
+
+                const resultado =
+                    await window.supabaseClient
+                        .from("maquinas_secciones")
+                        .upsert({
+                            maquina_mongo_id: maquina._id,
+                            seccion_id: Number(nuevaSeccion)
+                        });
+
+                error = resultado.error;
+
+            } else {
+
+                const resultado =
+                    await window.supabaseClient
+                        .from("maquinas_secciones")
+                        .delete()
+                        .eq("maquina_mongo_id", maquina._id);
+
+                error = resultado.error;
 
             }
 
-        }
-    );
-//fin evento para guardar fabrica al presionar Enter en el input
+            selector.disabled = false;
 
-//cargar secciones al cargar la pagina
-cargarSecciones();
+            if (error) {
+
+                console.error(error);
+                alert("Error guardando asignación");
+
+                await cargarMaquinasSecciones();
+                return;
+            }
+
+            // Actualizar las asignaciones en memoria
+            asignaciones = asignaciones.filter(
+                a => a.maquina_mongo_id !== maquina._id
+            );
+
+            if (nuevaSeccion) {
+
+                asignaciones.push({
+                    maquina_mongo_id: maquina._id,
+                    seccion_id: Number(nuevaSeccion)
+                });
+
+            }
+
+            console.log(
+                "Sección asignada:",
+                maquina.name,
+                nuevaSeccion
+            );
+
+            // Actualizar tarjetas según el filtro activo
+            mostrarMaquinasFiltradas();
+
+        });
+
+        tarjeta.append(titulo, selector);
+        listaMaquinas.appendChild(tarjeta);
+
+    });
+
+}
+
+// Botón guardar
+btnGuardar.addEventListener("click", guardarSeccion);
+
+
+// Guardar pulsando Enter
+inputNombre.addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+        guardarSeccion();
+    }
+
+});
+
+// Inicializar
+async function iniciarSecciones() {
+
+    const { data } =
+        await window.supabaseClient.auth.getSession();
+
+    if (!data.session) {
+        listaFabricas.textContent =
+            "Inicia sesión para administrar secciones.";
+        return;
+    }
+
+    await cargarSecciones();
+    await cargarFabricasSecciones();
+
+}
+
+
+// Esperar inicio de sesión
+window.supabaseClient.auth.onAuthStateChange(event => {
+
+    if (event === "SIGNED_IN") {
+        setTimeout(iniciarSecciones, 0);
+    }
+
+});
+
+iniciarSecciones();

@@ -2,7 +2,6 @@
 <html lang="es">
 
 <head>
-
     <meta charset="UTF-8">
 
     <meta
@@ -14,24 +13,18 @@
     <link
         rel="stylesheet"
         href="../css/styles.css">
-
 </head>
 
 <body>
 
-    <div
-        id="overlay"
-        class="overlay">
-    </div>
+    <!-- MENÚ LATERAL -->
 
-    <nav
-        id="sideMenu"
-        class="side-menu">
+    <div id="overlay" class="overlay"></div>
+
+    <nav id="sideMenu" class="side-menu">
 
         <div class="menu-header">
-
             <h2>Gestión Averías</h2>
-
         </div>
 
         <a href="../index.html">
@@ -46,8 +39,7 @@
             🏭 Fábricas
         </a>
 
-        <a href="secciones.html"
-           class="menu-active">
+        <a href="secciones.html" class="menu-active">
             📍 Secciones
         </a>
 
@@ -57,70 +49,104 @@
 
     </nav>
 
+    <!-- CABECERA -->
+
     <header class="header">
 
         <button
             id="menuButton"
             class="menu-button">
-
             ☰
-
         </button>
 
-        <h1>
-            📍 Secciones
-        </h1>
+        <h1>📍 Secciones</h1>
 
         <p class="subtitle">
-
-            Administración de secciones
-
+            Administración de secciones y asignación de máquinas
         </p>
 
     </header>
 
+    <!-- CONTENIDO -->
+
     <main class="form-container">
+
+        <!-- FÁBRICAS -->
 
         <section class="selection-section">
 
-            <h2>Nueva Sección</h2>
+            <h2>1. Seleccionar fábrica</h2>
+
+            <div
+                id="listaFabricasSecciones"
+                class="admin-grid">
+            </div>
+
+        </section>
+
+        <!-- CREAR SECCIÓN -->
+
+        <section class="selection-section">
+
+            <h2>2. Crear sección</h2>
 
             <input
                 id="nombreSeccion"
                 class="tablet-input"
-                placeholder="Ejemplo: Línea">
+                placeholder="Nombre de la sección">
 
             <br><br>
 
             <button
                 id="btnGuardarSeccion"
                 class="btn-open">
-
                 Guardar Sección
-
             </button>
 
         </section>
 
+        <!-- SECCIONES EXISTENTES -->
+
         <section class="selection-section">
 
-            <h2>Secciones Registradas</h2>
+            <h2>3. Secciones disponibles</h2>
 
             <div
                 id="listaSecciones"
                 class="admin-grid">
+            </div>
 
+        </section>
+
+        <!-- ASIGNACIÓN DE MÁQUINAS -->
+
+        <section class="selection-section">
+
+            <h2>4. Asignar máquinas a secciones</h2>
+
+            <p>
+                Selecciona una fábrica y asigna
+                sus máquinas a las secciones.
+            </p>
+
+            <div
+                id="listaAsignacionMaquinas"
+                class="admin-grid">
             </div>
 
         </section>
 
     </main>
 
+    <!-- SCRIPTS -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script src="../js/supabase.js"></script>
 
     <script src="../js/menu.js"></script>
+
+    <script src="../js/auth.js"></script>
 
     <script src="../js/secciones.js"></script>
 
