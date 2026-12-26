@@ -135,60 +135,100 @@
 
         </section>
 
-        <!-- CÓDIGO HMI -->
+        <!-- NUEVA AVERÍA -->
 
-        <section class="selection-section">
+        <section id="seccionNuevaAveria" style="display: none;">
 
-            <h2>Código HMI</h2>
+            <div class="selection-section">
+                <h2>🟢 Nueva avería</h2>
 
-            <input
-                type="number"
-                id="codigoHMI"
-                class="tablet-input"
-                placeholder="Ejemplo: 104">
+                <h3>Código HMI</h3>
+                <input type="number" id="codigoHMI"
+                    class="tablet-input"
+                    inputmode="numeric"
+                    placeholder="introduce el código númérico HMI"
+                    pattern="[0-9]*"
+                    autocomplete="off">
+
+                <h3>Mensaje HMI</h3>
+
+                <div class="hmi-buscador">
+
+                    <input
+                        type="text"
+                        id="mensajeHMI"
+                        class="tablet-input"
+                        inputmode="text"
+                        placeholder="Escribe para buscar un mensaje HMI"
+                        autocomplete="off">
+
+                    <div
+                        id="resultadosHMI"
+                        class="hmi-resultados"
+                        style="display: none;">
+                    </div>
+
+                </div>
+
+                <h3>Comentarios operario</h3>
+                <textarea id="comentarios"
+                        class="tablet-textarea"
+                        inputmode="text"
+                        placeholder="Describe brevemente lo que ocurre..."></textarea>
+
+                <div class="button-container">
+                    <button id="btnAbrirAveria" class="btn-open">
+                        ABRIR AVERÍA
+                    </button>
+                </div>
+            </div>
 
         </section>
 
-        <!-- MENSAJE HMI -->
 
-        <section class="selection-section">
+        <!-- AVERÍA ACTIVA -->
 
-            <h2>Mensaje HMI</h2>
+        <section id="seccionAveriaActiva"
+                class="selection-section"
+                style="display: none;">
 
-            <input
-                type="text"
-                id="mensajeHMI"
-                class="tablet-input"
-                placeholder="La descripción aparecerá automáticamente"
-                readonly>
+            <h2>Avería activa</h2>
 
-        </section>
+            <div id="averiasActivasMaquina"></div>
 
-        <!-- COMENTARIOS -->
+            <h3>¿Quién finaliza la avería?</h3>
 
-        <section class="selection-section">
+            <div class="selection-grid">
 
-            <h2>Comentarios Operario</h2>
+                <button type="button"
+                        id="btnCierreProduccion"
+                        class="select-card">
+                    PRODUCCIÓN
+                </button>
 
-            <textarea
-                id="comentarios"
-                class="tablet-textarea"
-                placeholder="Describe brevemente lo que ocurre...">
-            </textarea>
+                <button type="button"
+                        id="btnCierreMantenimiento"
+                        class="select-card">
+                    MANTENIMIENTO
+                </button>
 
-        </section>
+            </div>
 
-        <!-- BOTÓN -->
+            <div class="button-container">
 
-        <section class="button-container">
+                <button type="button"
+                        id="btnFinalizarAveria"
+                        class="btn-open">
+                    FINALIZAR AVERÍA
+                </button>
 
-            <button
-                id="btnAbrirAveria"
-                class="btn-open">
+                <button type="button"
+                        id="btnCancelarAveria"
+                        class="btn-cancel-averia">
+                    CANCELAR AVERÍA
+                </button>
 
-                🔴 ABRIR AVERÍA
-
-            </button>
+            </div>
 
         </section>
 

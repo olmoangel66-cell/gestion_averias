@@ -1,2 +1,2 @@
-
+tenemos autentificaciones temporales que hay que afianzar con definitivas al entrar el proyecto en producción
 

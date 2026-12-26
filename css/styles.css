@@ -1,7 +1,7 @@
 :root {
 
-    --primary: #2563eb;
-    --primary-light: #eff6ff;
+    --primary: #eaf1f3;
+    --primary-light: #dde4eb;
 
     --background: #f5f7fb;
 
@@ -11,7 +11,7 @@
 
     --text: #1f2937;
 
-    --text-muted: #64748b;
+    --text-muted: #dbe0e6;
 
     --success: #10b981;
 
@@ -184,7 +184,9 @@ main {
 
     border-color: var(--primary);
 
-    color: var(--primary);
+    color: var(--text);
+
+    font-weight: 700;
 
 }
 
@@ -276,7 +278,7 @@ main {
 
     background: var(--primary);
 
-    color: white;
+    color: rgb(125, 84, 84);
 
     font-size: 1.2rem;
 
@@ -288,7 +290,7 @@ main {
 
 .btn-open:hover {
 
-    background: #1d4ed8;
+    background: #f4f4ec;
 
 }
 
@@ -649,4 +651,171 @@ main {
 
 #listaSecciones .admin-card {
     position: relative;
+}
+
+/* ========================================
+   BOTÓN CANCELAR AVERÍA
+======================================== */
+
+.btn-cancel-averia {
+    display: block;
+    margin: 20px 0 20px auto;
+    padding: 18px 28px;
+
+    min-width: 200px;
+    min-height: 65px;
+
+    background-color: #dc3545;
+    color: white;
+
+    border: none;
+    border-radius: 12px;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    cursor: pointer;
+    text-align: center;
+
+    transition: background-color 0.2s;
+}
+
+.btn-cancel-averia:hover {
+    background-color: #b02a37;
+}
+
+.btn-cancel-averia:active {
+    transform: scale(0.97);
+}
+
+/* ========================================
+   BUSCADOR DE MENSAJES HMI
+======================================== */
+
+.hmi-buscador {
+    position: relative;
+    width: 100%;
+}
+
+.hmi-resultados {
+    width: 100%;
+    max-height: 350px;
+    overflow-y: auto;
+    background: white;
+    border: 2px solid #d0d7de;
+    border-radius: 12px;
+    margin-top: 8px;
+    padding: 8px;
+    box-sizing: border-box;
+    overscroll-behavior: contain;
+}
+
+.hmi-resultado {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 6px;
+    background: #f5f7fa;
+    border: 2px solid #dce3eb;
+    border-radius: 10px;
+    font-size: 16px;
+    text-align: left;
+    color: #222;
+    cursor: pointer;
+}
+
+.hmi-resultado:hover,
+.hmi-resultado:focus {
+    background: #e3f0ff;
+    border-color: #007bff;
+}
+
+.hmi-resultado:active {
+    background: #cce5ff;
+}
+
+.hmi-sin-resultados {
+    padding: 18px;
+    color: #666;
+    text-align: center;
+}
+
+/* ========================================
+   TARJETA DE AVERÍA ACTIVA
+======================================== */
+
+.averia-detalle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--danger);
+    border-radius: 14px;
+
+    padding: 24px;
+    margin: 20px 0;
+
+    box-shadow: var(--shadow);
+}
+
+.averia-campo {
+    min-width: 0;
+    padding: 12px;
+}
+
+.averia-etiqueta {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+}
+
+.averia-valor {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.averia-descripcion,
+.averia-comentarios {
+    grid-column: 1 / -1;
+}
+
+.averia-descripcion .averia-valor {
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.averia-comentarios {
+    background: var(--background);
+    border-radius: 10px;
+}
+
+/* Adaptación para tablets pequeñas */
+
+@media (max-width: 600px) {
+
+    .averia-detalle {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .averia-campo {
+        padding: 10px;
+    }
+
+    .averia-valor {
+        font-size: 18px;
+    }
+
+    .averia-descripcion .averia-valor {
+        font-size: 20px;
+    }
+
 }
